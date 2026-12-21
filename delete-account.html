@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حذف الحساب — قَطّة</title>
+<meta name="description" content="كيف تحذف حسابك وبياناتك في تطبيق قَطّة">
+<style>
+  :root{color-scheme:light dark;--bg:#f7f5f0;--card:#fff;--ink:#1d2b2a;--mut:#5d6b69;--teal:#0f766e;--line:#e4e0d6}
+  @media(prefers-color-scheme:dark){:root{--bg:#121816;--card:#1b2422;--ink:#e8efed;--mut:#9fb0ad;--teal:#4fd1c5;--line:#2c3a37}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.9 "Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif}
+  main{max-width:780px;margin:0 auto;padding:28px 18px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin:16px 0}
+  h1{font-size:26px;margin:8px 0 4px;color:var(--teal)} h2{font-size:19px;margin:22px 0 6px} h3{font-size:16px;margin:16px 0 4px}
+  p,li{color:var(--ink)} .mut{color:var(--mut);font-size:14px}
+  ul{padding-inline-start:22px;margin:6px 0} a{color:var(--teal)}
+  .en{direction:ltr;text-align:left}
+  .step{display:flex;gap:12px;margin:10px 0}.n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700}
+  nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:6px}
+</style>
+</head>
+<body><main>
+<h1>حذف حسابك في قَطّة</h1>
+<p class="mut"><a href="#en">English</a> · <a href="privacy.html">سياسة الخصوصية</a></p>
+
+<div class="card">
+<h2>من داخل التطبيق (الأسرع)</h2>
+<div class="step"><div class="n">1</div><div>افتح قَطّة وسجّل الدخول.</div></div>
+<div class="step"><div class="n">2</div><div>اذهب إلى تبويب <b>حسابي</b>.</div></div>
+<div class="step"><div class="n">3</div><div>اضغط <b>حذف حسابي</b> ثم أكّد.</div></div>
+
+<h2>إن لم تستطع فتح التطبيق</h2>
+<p>أرسل لنا طلب الحذف من البريد الإلكتروني المسجَّل في حسابك، مع ذكر رقم جوالك المسجَّل. <span data-contact-ar></span>. ننفّذ الطلب خلال 30 يوماً كحد أقصى.</p>
+
+<h2>ما الذي يُحذف وما الذي يبقى</h2>
+<ul>
+  <li><b>يُحذف نهائياً:</b> حسابك، اسمك، رقم جوالك، بريدك الإلكتروني، ورمز الإشعارات الخاص بجهازك.</li>
+  <li><b>يبقى دون اسمك:</b> المبالغ المسجّلة في سجلات المساكن (المصاريف والدفعات)، حتى لا تختل حسابات بقية الأعضاء. لا يمكن ربطها بك بعد الحذف.</li>
+  <li>لا يمكن التراجع عن الحذف.</li>
+</ul>
+</div>
+
+<div class="card en" id="en" lang="en" dir="ltr">
+<h1>Delete your Qattah account</h1>
+<h2>In the app (fastest)</h2>
+<div class="step"><div class="n">1</div><div>Open Qattah and sign in.</div></div>
+<div class="step"><div class="n">2</div><div>Go to the <b>Account</b> tab.</div></div>
+<div class="step"><div class="n">3</div><div>Tap <b>Delete my account</b> and confirm.</div></div>
+<h2>If you cannot open the app</h2>
+<p>Send us a deletion request from the email address registered to your account, and include your registered phone number. <span data-contact-en></span>. We complete requests within 30 days.</p>
+<h2>What is deleted and what stays</h2>
+<ul>
+  <li><b>Deleted permanently:</b> your account, name, phone number, email address and your device’s push token.</li>
+  <li><b>Kept without your name:</b> amounts recorded in housing histories (expenses and payments), so other members’ balances stay correct. They can no longer be linked to you.</li>
+  <li>Deletion cannot be undone.</li>
+</ul>
+</div>
+</main>
+
+<script src="config.js"></script>
+<script>
+  // The contact e-mail is set once in config.js (contactEmail). Without it the text points to the Google Play listing.
+  (function () {
+    var e = (window.QATTAH && window.QATTAH.contactEmail) || '';
+    document.querySelectorAll('[data-contact-ar]').forEach(function (n) {
+      n.innerHTML = e ? 'راسلنا على <a href="mailto:' + e + '" dir="ltr">' + e + '</a>' : 'تواصل معنا عبر بيانات التواصل المعروضة في صفحة قَطّة على Google Play';
+    });
+    document.querySelectorAll('[data-contact-en]').forEach(function (n) {
+      n.innerHTML = e ? 'Email us at <a href="mailto:' + e + '">' + e + '</a>' : 'Contact us through the contact details on the Qattah page on Google Play';
+    });
+  })();
+</script>
+
+</body>
+</html>

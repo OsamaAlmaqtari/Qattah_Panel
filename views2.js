@@ -12,14 +12,20 @@
       { key: 'ad_unit_banner_android', type: 'adunit', label: 'وحدة البانر (أندرويد)', help: 'تبدأ بـ ca-app-pub- وفيها شرطة مائلة /' },
       { key: 'ad_unit_rewarded_android', type: 'adunit', label: 'وحدة إعلان المكافأة (أندرويد)', help: 'لا تضع الحقيقية قبل أن تعمل وحدة البانر وتُراجَع من AdMob.' },
     ] },
-    { title: 'السجلات والمكافآت', fields: [
+    { title: 'السجلات والمكافآت', note: 'السجلات حدّ لعدد المصاريف في كل سكن. أوقفها الآن إلى أن تعمل الإعلانات: عندها تبقى إضافة المصاريف مفتوحة بلا حد وتختفي السجلات من التطبيق.', fields: [
+      { key: 'records_enabled', type: 'bool', label: 'تفعيل نظام السجلات', help: 'مُوقف = إضافة المصاريف مفتوحة بلا حد ولا خصم، ولا يظهر رصيد السجلات ولا إعلان المكافأة. يصل التغيير خلال دقيقة تقريباً من فتح شاشة السكن.' },
       { key: 'initial_records', type: 'int', label: 'سجلات السكن الجديد', help: 'عدد السجلات التي يبدأ بها كل سكن جديد.' },
       { key: 'ad_reward_records', type: 'int', label: 'سجلات كل إعلان مكافأة', help: 'تُضاف للسكن عند إكمال العضو لإعلان المكافأة.' },
       { key: 'ad_daily_limit', type: 'int', label: 'حد إعلانات المكافأة اليومي لكل سكن' },
       { key: 'grace_records', type: 'int', label: 'سجلات مجانية يومياً بعد بلوغ الحد', help: 'تُمنح مرة واحدة يومياً لمن استنفد إعلاناته.' },
     ] },
+    { title: 'تذكير الديون', fields: [
+      { key: 'reminder_days_default', type: 'int', label: 'أيام التذكير قبل الاستحقاق (للمساكن الجديدة)', help: 'الصفر يوقف التذكير التلقائي في السكن.' },
+      { key: 'reminder_cooldown_hours', type: 'int', label: 'أقل مدة بين تذكيرين يدويين لنفس الدين (بالساعات)', help: 'زر «ذكّره» في المستحقات. الصفر = بلا حد.' },
+      { key: 'reminder_overdue_every_days', type: 'int', label: 'التذكير التلقائي بعد التأخر: كل كم يوم', help: 'الأدنى يوم واحد.' },
+      { key: 'reminder_overdue_max', type: 'int', label: 'أقصى عدد تذكيرات تلقائية للدين الواحد بعد التأخر' },
+    ] },
     { title: 'عام', fields: [
-      { key: 'reminder_days_default', type: 'int', label: 'أيام تذكير الديون الافتراضية', help: 'تُطبَّق على المساكن الجديدة.' },
       { key: 'sms_verification_enabled', type: 'bool', label: 'التحقق من الجوال برسالة SMS', help: 'اتركه متوقفاً ما دمت لا تملك مزوّد رسائل.' },
       { key: 'app_share_url', type: 'url', label: 'رابط مشاركة التطبيق', help: 'رابط التطبيق في Google Play (يظهر في الدعوات).' },
       { key: 'privacy_url', type: 'url', label: 'رابط سياسة الخصوصية' },
@@ -307,15 +313,14 @@
   };
 
   // ======================= الأنواع الافتراضية وطرق التسليم =======================
-  const REC = { once: 'مرة واحدة', daily: 'يومي', weekly: 'أسبوعي', monthly: 'شهري' };
-  const APPR = { auto: 'تلقائي', manager: 'يحتاج موافقة المدير' };
+    const APPR = { auto: 'تلقائي', manager: 'يحتاج موافقة المدير' };
   const REFR = { none: 'بدون رقم مرجعي', optional: 'رقم مرجعي اختياري', required: 'رقم مرجعي إلزامي' };
 
-  V.defaults = async (root) => {
+  V.defaults = async (root) => {  // التصنيفات الافتراضية وطرق التسليم
     const langs = await Q.q(Q.db.from('languages').select('code,name_native').eq('enabled', true).order('code'));
     const box = h('div', { class: 'stack' });
-    Q.mount(root, h('div', { class: 'page-head' }, h('h2', null, 'الأنواع الافتراضية وطرق التسليم')),
-      h('p', { class: 'note' }, 'هذه القوائم تظهر لكل المساكن. المدير داخل كل سكن يستطيع إضافة أنواعه الخاصة وإخفاء ما لا يريده. تعطيل عنصر أفضل من حذفه إن كان مستخدماً.'), box);
+    Q.mount(root, h('div', { class: 'page-head' }, h('h2', null, 'التصنيفات الافتراضية وطرق التسليم')),
+      h('p', { class: 'note' }, 'هذه القوائم تظهر لكل المساكن. التصنيف مجرد تصنيف للمصروف (إيجار، كهرباء...)؛ والتكرار يحدده المستخدم عند إضافة المصروف نفسه. المدير داخل كل سكن يستطيع إضافة تصنيفاته الخاصة وإخفاء ما لا يريده. تعطيل عنصر أفضل من حذفه إن كان مستخدماً.'), box);
 
     const nameInputs = (names) => langs.map((l) => ({ code: l.code, el: h('input', { type: 'text', value: (names && names[l.code]) || '', dir: 'auto', 'aria-label': l.name_native }), lbl: `الاسم (${l.name_native})` }));
     const collectNames = (old, inputs) => {
@@ -334,15 +339,14 @@
           Q.q(Q.db.from('delivery_methods').select('*').is('housing_id', null).order('sort_order').order('id')),
         ]);
         Q.mount(box,
-          h('section', { class: 'card' }, h('div', { class: 'row between' }, h('h3', null, 'أنواع المصاريف'), h('button', { class: 'btn primary sm', onclick: () => typeModal(null, types) }, '+ نوع جديد')),
+          h('section', { class: 'card' }, h('div', { class: 'row between' }, h('h3', null, 'تصنيفات المصاريف'), h('button', { class: 'btn primary sm', onclick: () => typeModal(null, types) }, '+ تصنيف جديد')),
             types.length ? Q.table([
               { h: 'الترتيب', c: (t) => Q.num(t.sort_order), cls: 'num' },
               { h: 'الاسم', c: (t) => h('b', null, nm(t.names)) },
-              { h: 'التكرار', c: (t) => REC[t.recurrence] + (t.recurrence === 'monthly' && t.due_day ? ` (يوم ${t.due_day})` : '') },
-              { h: 'الموافقة', c: (t) => APPR[t.approval] },
+              { h: 'الموافقة (للدوري التلقائي)', c: (t) => APPR[t.approval] },
               { h: 'فعّال', c: (t) => Q.toggle(t.active, (v, el) => Q.busy(el, async () => { try { await Q.q(Q.db.from('expense_types').update({ active: v }).eq('id', t.id)); t.active = v; } catch (e) { el.checked = !v; throw e; } })) },
               { h: '', c: (t) => h('div', { class: 'row gap nowrap' }, h('button', { class: 'btn sm ghost', onclick: () => typeModal(t, types) }, 'تعديل'), h('button', { class: 'btn sm danger', onclick: (e) => del('expense_types', t, e.target) }, 'حذف')) },
-            ], types) : Q.empty('لا توجد أنواع افتراضية.')),
+            ], types) : Q.empty('لا توجد تصنيفات افتراضية.')),
           h('section', { class: 'card' }, h('div', { class: 'row between' }, h('h3', null, 'طرق التسليم'), h('button', { class: 'btn primary sm', onclick: () => methodModal(null, methods) }, '+ طريقة جديدة')),
             methods.length ? Q.table([
               { h: 'الترتيب', c: (t) => Q.num(t.sort_order), cls: 'num' },
@@ -360,23 +364,21 @@
 
     function typeModal(t, all) {
       const names = nameInputs(t && t.names);
-      const rec = h('select', null, Object.entries(REC).map(([k, v]) => h('option', { value: k, selected: (t ? t.recurrence : 'once') === k }, v)));
-      const due = h('input', { type: 'number', min: '1', max: '31', value: t && t.due_day != null ? t.due_day : '', dir: 'ltr' });
       const fixed = h('input', { type: 'number', min: '1', step: '1', value: t && t.fixed_amount_minor != null ? t.fixed_amount_minor : '', dir: 'ltr' });
       const appr = h('select', null, Object.entries(APPR).map(([k, v]) => h('option', { value: k, selected: (t ? t.approval : 'auto') === k }, v)));
       const sort = h('input', { type: 'number', step: '1', value: t ? t.sort_order : Math.max(0, ...all.map((x) => x.sort_order)) + 1, dir: 'ltr' });
-      const icon = h('input', { type: 'text', value: (t && t.icon) || '', dir: 'ltr', placeholder: 'home' });
       const active = h('input', { type: 'checkbox', checked: t ? t.active : true });
-      const m = Q.modal(t ? 'تعديل نوع مصروف' : 'نوع مصروف جديد', h('div', null,
-        h('div', { class: 'form-grid' }, names.map((n) => Q.field(n.lbl, n.el)), Q.field('التكرار', rec), Q.field('يوم الاستحقاق (للشهري)', due, 'من 1 إلى 31، اختياري'),
-          Q.field('الموافقة', appr), Q.field('الترتيب', sort, 'الأصغر يظهر أولاً'), Q.field('مبلغ ثابت (بالوحدة الصغرى)', fixed, 'اختياري. مثال 10000 = 100.00'), Q.field('الأيقونة (اختياري)', icon)),
+      const m = Q.modal(t ? 'تعديل تصنيف' : 'تصنيف جديد', h('div', null,
+        h('div', { class: 'form-grid' }, names.map((n) => Q.field(n.lbl, n.el)),
+          Q.field('الموافقة على المصاريف الدورية التلقائية', appr, 'ما يضيفه المدير بنفسه يُسجَّل فوراً دائماً.'),
+          Q.field('الترتيب', sort, 'الأصغر يظهر أولاً'),
+          Q.field('مبلغ مقترح (بالوحدة الصغرى)', fixed, 'اختياري. مثال 10000 = 100.00')),
         Q.toggle(active.checked, (v) => { active.checked = v; }, 'فعّال'),
         h('div', { class: 'row end' }, h('button', { class: 'btn primary', onclick: (e) => Q.busy(e.target, async () => {
-          const row = { names: collectNames(t && t.names, names), recurrence: rec.value, approval: appr.value, sort_order: parseInt(sort.value || '0', 10), active: active.checked,
-            due_day: rec.value === 'monthly' && due.value ? parseInt(due.value, 10) : null, fixed_amount_minor: fixed.value ? parseInt(fixed.value, 10) : null, icon: icon.value.trim() || null };
-          if (row.due_day != null && (row.due_day < 1 || row.due_day > 31)) throw new Error('يوم الاستحقاق من 1 إلى 31.');
-          if (row.fixed_amount_minor != null && row.fixed_amount_minor <= 0) throw new Error('المبلغ الثابت يجب أن يكون موجباً.');
-          if (t) await Q.q(Q.db.from('expense_types').update(row).eq('id', t.id)); else await Q.q(Q.db.from('expense_types').insert({ ...row, housing_id: null }));
+          const row = { names: collectNames(t && t.names, names), approval: appr.value, sort_order: parseInt(sort.value || '0', 10), active: active.checked,
+            fixed_amount_minor: fixed.value ? parseInt(fixed.value, 10) : null };
+          if (row.fixed_amount_minor != null && row.fixed_amount_minor <= 0) throw new Error('المبلغ المقترح يجب أن يكون موجباً.');
+          if (t) await Q.q(Q.db.from('expense_types').update(row).eq('id', t.id)); else await Q.q(Q.db.from('expense_types').insert({ ...row, recurrence: 'once', housing_id: null }));
           m.close(); Q.toast('تم الحفظ'); load();
         }) }, 'حفظ'))));
     }
