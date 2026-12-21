@@ -5,5 +5,5 @@ window.QATTAH = {
   url: 'https://qtxxcyuncubalyctpjfa.supabase.co',
   key: 'sb_publishable_4s1cGkEk04oqf-84JGCWbw_TkAwIF8z',
   // بريدك للتواصل (يظهر في صفحتي الخصوصية وحذف الحساب). اتركه فارغاً لتظهر عبارة «عبر بيانات التواصل في صفحة التطبيق على Google Play».
-  contactEmail: '',
+  contactEmail: 'o.maqtari775@gmail.com',
 };
