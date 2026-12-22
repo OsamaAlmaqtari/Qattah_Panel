@@ -313,14 +313,13 @@
   };
 
   // ======================= الأنواع الافتراضية وطرق التسليم =======================
-    const APPR = { auto: 'تلقائي', manager: 'يحتاج موافقة المدير' };
   const REFR = { none: 'بدون رقم مرجعي', optional: 'رقم مرجعي اختياري', required: 'رقم مرجعي إلزامي' };
 
   V.defaults = async (root) => {  // التصنيفات الافتراضية وطرق التسليم
     const langs = await Q.q(Q.db.from('languages').select('code,name_native').eq('enabled', true).order('code'));
     const box = h('div', { class: 'stack' });
     Q.mount(root, h('div', { class: 'page-head' }, h('h2', null, 'التصنيفات الافتراضية وطرق التسليم')),
-      h('p', { class: 'note' }, 'هذه القوائم تظهر لكل المساكن. التصنيف مجرد تصنيف للمصروف (إيجار، كهرباء...)؛ والتكرار يحدده المستخدم عند إضافة المصروف نفسه. المدير داخل كل سكن يستطيع إضافة تصنيفاته الخاصة وإخفاء ما لا يريده. تعطيل عنصر أفضل من حذفه إن كان مستخدماً.'), box);
+      h('p', { class: 'note' }, 'هذه القوائم تظهر لكل المساكن. التصنيف مجرد تسمية لتنظيم المصاريف (إيجار، كهرباء...)؛ أما التكرار وطريقة تسجيل المصاريف الدورية (تلقائياً أو بموافقة المدير) فيحددهما المستخدم عند إضافة المصروف نفسه. المدير داخل كل سكن يستطيع إضافة تصنيفاته الخاصة وإخفاء ما لا يريده. تعطيل عنصر أفضل من حذفه إن كان مستخدماً.'), box);
 
     const nameInputs = (names) => langs.map((l) => ({ code: l.code, el: h('input', { type: 'text', value: (names && names[l.code]) || '', dir: 'auto', 'aria-label': l.name_native }), lbl: `الاسم (${l.name_native})` }));
     const collectNames = (old, inputs) => {
@@ -343,7 +342,6 @@
             types.length ? Q.table([
               { h: 'الترتيب', c: (t) => Q.num(t.sort_order), cls: 'num' },
               { h: 'الاسم', c: (t) => h('b', null, nm(t.names)) },
-              { h: 'الموافقة (للدوري التلقائي)', c: (t) => APPR[t.approval] },
               { h: 'فعّال', c: (t) => Q.toggle(t.active, (v, el) => Q.busy(el, async () => { try { await Q.q(Q.db.from('expense_types').update({ active: v }).eq('id', t.id)); t.active = v; } catch (e) { el.checked = !v; throw e; } })) },
               { h: '', c: (t) => h('div', { class: 'row gap nowrap' }, h('button', { class: 'btn sm ghost', onclick: () => typeModal(t, types) }, 'تعديل'), h('button', { class: 'btn sm danger', onclick: (e) => del('expense_types', t, e.target) }, 'حذف')) },
             ], types) : Q.empty('لا توجد تصنيفات افتراضية.')),
@@ -365,17 +363,15 @@
     function typeModal(t, all) {
       const names = nameInputs(t && t.names);
       const fixed = h('input', { type: 'number', min: '1', step: '1', value: t && t.fixed_amount_minor != null ? t.fixed_amount_minor : '', dir: 'ltr' });
-      const appr = h('select', null, Object.entries(APPR).map(([k, v]) => h('option', { value: k, selected: (t ? t.approval : 'auto') === k }, v)));
       const sort = h('input', { type: 'number', step: '1', value: t ? t.sort_order : Math.max(0, ...all.map((x) => x.sort_order)) + 1, dir: 'ltr' });
       const active = h('input', { type: 'checkbox', checked: t ? t.active : true });
       const m = Q.modal(t ? 'تعديل تصنيف' : 'تصنيف جديد', h('div', null,
         h('div', { class: 'form-grid' }, names.map((n) => Q.field(n.lbl, n.el)),
-          Q.field('الموافقة على المصاريف الدورية التلقائية', appr, 'ما يضيفه المدير بنفسه يُسجَّل فوراً دائماً.'),
           Q.field('الترتيب', sort, 'الأصغر يظهر أولاً'),
           Q.field('مبلغ مقترح (بالوحدة الصغرى)', fixed, 'اختياري. مثال 10000 = 100.00')),
         Q.toggle(active.checked, (v) => { active.checked = v; }, 'فعّال'),
         h('div', { class: 'row end' }, h('button', { class: 'btn primary', onclick: (e) => Q.busy(e.target, async () => {
-          const row = { names: collectNames(t && t.names, names), approval: appr.value, sort_order: parseInt(sort.value || '0', 10), active: active.checked,
+          const row = { names: collectNames(t && t.names, names), sort_order: parseInt(sort.value || '0', 10), active: active.checked,
             fixed_amount_minor: fixed.value ? parseInt(fixed.value, 10) : null };
           if (row.fixed_amount_minor != null && row.fixed_amount_minor <= 0) throw new Error('المبلغ المقترح يجب أن يكون موجباً.');
           if (t) await Q.q(Q.db.from('expense_types').update(row).eq('id', t.id)); else await Q.q(Q.db.from('expense_types').insert({ ...row, recurrence: 'once', housing_id: null }));
